@@ -36,6 +36,14 @@ const TRENDING_SKILLS = [
   { name: 'Data Analytics', category: 'Business Intelligence', demand: 'High Demand', growth: '+27%', iconColor: 'text-indigo-500' }
 ];
 
+const getTimeBasedGreeting = (date: Date = new Date()): string => {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'Good Morning';
+  if (hour >= 12 && hour < 17) return 'Good Afternoon';
+  if (hour >= 17 && hour < 21) return 'Good Evening';
+  return 'Good Night';
+};
+
 export default function HomeDashboard() {
   const router = useRouter();
   const { 
@@ -52,6 +60,15 @@ export default function HomeDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCareer, setSelectedCareer] = useState<Career | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<any | null>(null);
+  const [greeting, setGreeting] = useState<string>(() => getTimeBasedGreeting());
+
+  useEffect(() => {
+    setGreeting(getTimeBasedGreeting());
+    const interval = setInterval(() => {
+      setGreeting(getTimeBasedGreeting());
+    }, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Auth Guard: Enforce Login/Register first
   useEffect(() => {
@@ -113,7 +130,7 @@ export default function HomeDashboard() {
             <span>AI Career & Higher Education Advisor</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Good Morning, {userFirstName} 👋
+            {greeting}, {userFirstName} 👋
           </h1>
           <p className="text-xs sm:text-sm text-brand-100 max-w-xl mt-1">
             Stream: <strong className="text-white">{profile.stream}</strong> • Class/Level: <strong className="text-white">{profile.educationLevel}</strong> • Academic Score: <strong className="text-white">{profile.academicScore}%</strong>
